@@ -1,0 +1,31 @@
+# ---------------------------------------------------------------
+# THE ONLY FILE YOU NORMALLY EDIT.
+# Each "page" = one channel. Change niche/style to test new ideas.
+# ---------------------------------------------------------------
+settings:
+  model: claude-haiku-5-5      # cheap + fast. Use claude-sonnet-5-5 for better scripts.
+  upload: false                # Phase 1: false = only make videos. Set true once YouTube is connected.
+  privacy: public              # public / unlisted / private
+  spread_hours: 12             # spread uploads over this many hours instead of all at once (0 = off)
+
+pages:
+  - id: facts
+    niche: "mind-blowing, little-known facts about science, space, the human body and animals"
+    style: "Fast, curious, slightly dramatic. Like a fascinated friend telling you something wild."
+    voice: en-US-AndrewNeural
+    rate: "+8%"
+    shorts_per_day: 2
+
+  - id: stories
+    niche: "short true stories: strange historical events, unsolved mysteries, incredible survival stories"
+    style: "Gripping storyteller tone. Build suspense, end on a twist."
+    voice: en-US-GuyNeural
+    rate: "+3%"
+    shorts_per_day: 2
+
+  - id: aitools
+    niche: "useful AI tools and practical tips people can try today for work, study and side income"
+    style: "Direct, energetic, practical. Every video gives one thing the viewer can do right now."
+    voice: en-US-AriaNeural
+    rate: "+10%"
+    shorts_per_day: 2

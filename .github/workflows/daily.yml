@@ -1,0 +1,59 @@
+name: Daily shorts
+
+on:
+  schedule:
+    - cron: "30 3 * * *"        # 09:00 India time, every day
+  workflow_dispatch:             # lets you press "Run workflow" from your phone
+    inputs:
+      count:
+        description: "Shorts per page (blank = use config.yaml)"
+        required: false
+      dry_run:
+        description: "Test mode (fake voice, no API use)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install ffmpeg and fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - name: Make shorts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_TOKENS: ${{ secrets.YT_TOKENS }}
+          COUNT: ${{ inputs.count }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          ARGS=""
+          [ -n "$COUNT" ] && ARGS="$ARGS --count $COUNT"
+          [ "$DRY" = "true" ] && ARGS="$ARGS --dry-run"
+          python src/main.py $ARGS
+      - name: Keep the videos (download from the run page)
+        uses: actions/upload-artifact@v4
+        with:
+          name: shorts
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Remember topics already used
+        run: |
+          git config user.name "shorts-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add history
+          git commit -m "update topic history" || echo "nothing to save"
+          git push || echo "nothing to push"
